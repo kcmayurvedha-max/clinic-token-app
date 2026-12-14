@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f766e" />
+  <title>Clinic Staff Admin — Daily Token Manager</title>
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="admin-container">
+    <header class="topbar">
+      <div class="topbar-row">
+        <div>
+          <h1 class="clinic-title">Clinic Staff Portal</h1>
+          <p class="clinic-sub">Verify patients, manage 25 daily tokens, and control live queue</p>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <a href="/" class="lang-btn" style="text-decoration:none;">Patient View</a>
+          <button id="logoutBtn" class="lang-btn hidden" type="button">Logout</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Login Card -->
+    <section id="loginCard" class="card" style="max-width:440px;margin:28px auto;">
+      <h2 class="card-title">Staff Login</h2>
+      <form id="loginForm">
+        <div class="field">
+          <label for="loginUser">Username</label>
+          <input id="loginUser" class="input" type="text" required autocomplete="username" value="admin" />
+        </div>
+        <div class="field">
+          <label for="loginPass">Password</label>
+          <input id="loginPass" class="input" type="password" required autocomplete="current-password" placeholder="Enter admin password" />
+        </div>
+        <div id="loginError" class="alert alert-danger hidden"></div>
+        <button id="loginSubmitBtn" type="submit" class="btn btn-primary">Sign In</button>
+      </form>
+    </section>
+
+    <!-- Main Dashboard -->
+    <div id="dashboard" class="hidden">
+      <!-- Date & Action Toolbar -->
+      <section class="card">
+        <div class="toolbar">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <button id="btnToday" type="button" class="btn btn-primary btn-sm">Today</button>
+            <button id="btnTomorrow" type="button" class="btn btn-secondary btn-sm">Tomorrow</button>
+            <input id="datePicker" type="date" class="input" style="width:auto;min-height:36px;padding:4px 10px;" />
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="refreshBtn" type="button" class="btn btn-secondary btn-sm">↻ Refresh</button>
+            <button id="exportCsvBtn" type="button" class="btn btn-outline btn-sm">↓ Export CSV</button>
+            <button id="toggleWalkinBtn" type="button" class="btn btn-info btn-sm">+ Walk-in Token</button>
+            <button id="toggleSettingsBtn" type="button" class="btn btn-secondary btn-sm">⚙ Settings</button>
+          </div>
+        </div>
+
+        <div class="admin-stats">
+          <div class="stat-box" id="adminIssuedBox">
+            <div class="stat-label">Issued</div>
+            <div class="stat-main" id="statIssued">0 / 25</div>
+            <div class="stat-sub" id="statRemaining">25 left</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Waiting</div>
+            <div class="stat-main" id="statWaiting">0</div>
+            <div class="stat-sub">In queue</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Serving</div>
+            <div class="stat-main" id="statServing">--</div>
+            <div class="stat-sub">With doctor</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Completed</div>
+            <div class="stat-main" id="statCompleted">0</div>
+            <div class="stat-sub">Done today</div>
+          </div>
+        </div>
+
+        <!-- Walk-in Quick Form -->
+        <div id="walkinPanel" class="card hidden" style="background:#f8fafc;margin-bottom:12px;">
+          <h3 class="card-title">Issue Walk-in Token (Counts toward 25/day limit)</h3>
+          <form id="walkinForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;align-items:end;">
+            <div class="field" style="margin:0;">
+              <label for="walkinName">Patient Name</label>
+              <input id="walkinName" class="input" type="text" required minlength="2" placeholder="Name" />
+            </div>
+            <div class="field" style="margin:0;">
+              <label for="walkinPhone">Mobile Number</label>
+              <input id="walkinPhone" class="input" type="tel" inputmode="numeric" required minlength="8" placeholder="10-digit phone" />
+            </div>
+            <div class="field" style="margin:0;">
+              <label for="walkinNotes">Note (Optional)</label>
+              <input id="walkinNotes" class="input" type="text" placeholder="Walk-in" />
+            </div>
+            <button type="submit" class="btn btn-primary" style="min-height:46px;">Issue Token</button>
+          </form>
+          <div id="walkinMsg" class="stat-sub" style="margin-top:8px;"></div>
+        </div>
+
+        <!-- Settings & Password Panel -->
+        <div id="settingsPanel" class="card hidden" style="background:#f8fafc;margin-bottom:12px;">
+          <h3 class="card-title">Clinic Settings & Password</h3>
+          <form id="settingsForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;">
+            <div class="field" style="margin:0;">
+              <label for="setClinicName">Clinic Name (English)</label>
+              <input id="setClinicName" class="input" type="text" required />
+            </div>
+            <div class="field" style="margin:0;">
+              <label for="setClinicNameMl">Clinic Name (Malayalam)</label>
+              <input id="setClinicNameMl" class="input" type="text" />
+            </div>
+            <div class="field" style="margin:0;">
+              <label for="setClinicHours">Clinic Hours</label>
+              <input id="setClinicHours" class="input" type="text" />
+            </div>
+            <div class="field" style="margin:0;">
+              <label for="setClinicPhone">Clinic Phone</label>
+              <input id="setClinicPhone" class="input" type="text" />
+            </div>
+            <div class="field" style="margin:0;">
+              <label for="setDailyLimit">Daily Limit (Max 25)</label>
+              <input id="setDailyLimit" class="input" type="number" min="1" max="25" required />
+            </div>
+            <div class="field" style="margin:0;">
+              <label for="setAllowTomorrow">Tomorrow Booking</label>
+              <select id="setAllowTomorrow" class="input">
+                <option value="1">Enabled</option>
+                <option value="0">Disabled</option>
+              </select>
+            </div>
+            <div class="field" style="margin:0;">
+              <label for="setBookingPaused">Booking Status</label>
+              <select id="setBookingPaused" class="input">
+                <option value="0">Open (Accepting Tokens)</option>
+                <option value="1">Paused (Temporarily Closed)</option>
+              </select>
+            </div>
+            <div class="field" style="margin:0;">
+              <label for="setPauseReason">Pause Message (if paused)</label>
+              <input id="setPauseReason" class="input" type="text" placeholder="e.g. Doctor on leave today" />
+            </div>
+            <div style="grid-column:1 / -1;display:flex;gap:10px;align-items:center;">
+              <button type="submit" class="btn btn-primary btn-sm">Save Settings</button>
+              <span id="settingsMsg" class="stat-sub"></span>
+            </div>
+          </form>
+
+          <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" />
+
+          <form id="passwordForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;align-items:end;">
+            <div class="field" style="margin:0;">
+              <label for="currPw">Current Password</label>
+              <input id="currPw" class="input" type="password" required />
+            </div>
+            <div class="field" style="margin:0;">
+              <label for="newPw">New Password (min 6 chars)</label>
+              <input id="newPw" class="input" type="password" required minlength="6" />
+            </div>
+            <button type="submit" class="btn btn-outline btn-sm" style="min-height:46px;">Change Password</button>
+          </form>
+          <div id="pwMsg" class="stat-sub" style="margin-top:8px;"></div>
+        </div>
+
+        <!-- Search & Filter -->
+        <div class="inline-row" style="margin-bottom:12px;">
+          <input id="searchInput" class="input" type="search" placeholder="Search by Token #, Name, Phone, or Verify Code..." />
+          <select id="statusFilter" class="input" style="width:auto;min-width:130px;">
+            <option value="all">All Status</option>
+            <option value="waiting">Waiting</option>
+            <option value="serving">Serving</option>
+            <option value="completed">Completed</option>
+            <option value="no_show">No-Show</option>
+          </select>
+        </div>
+
+        <div id="tokenList" class="token-list"></div>
+      </section>
+    </div>
+  </div>
+
+  <script src="/admin.js"></script>
+</body>
+</html>

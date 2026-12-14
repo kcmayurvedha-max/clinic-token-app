@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Clinic Token" />
+  <title>Clinic Token Booking</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="apple-touch-icon" href="/icon.svg" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="topbar no-print">
+      <div class="topbar-row">
+        <div>
+          <h1 id="clinicName" class="clinic-title">Family Medical Center</h1>
+          <p id="clinicHours" class="clinic-sub"></p>
+          <p id="clinicPhoneWrap" class="clinic-sub hidden"></p>
+        </div>
+        <button id="langToggleBtn" class="lang-btn" type="button">മലയാളം</button>
+      </div>
+    </header>
+
+    <!-- Live Daily Availability -->
+    <section class="card no-print">
+      <h2 class="card-title">
+        <span data-i18n="liveStatusTitle">Today & Tomorrow Status</span>
+        <span id="livePulse" style="font-size:0.75rem;color:var(--primary);font-weight:700;">● Live</span>
+      </h2>
+      <div class="status-grid" id="statusGrid">
+        <div class="stat-box" id="todayStatBox">
+          <div class="stat-label" data-i18n="todayLabel">Today</div>
+          <div class="stat-main" id="todayStatMain">-- / 25</div>
+          <div class="stat-sub" id="todayStatSub">Loading...</div>
+          <div class="progress-track"><div class="progress-fill" id="todayProgress" style="width:0%"></div></div>
+        </div>
+        <div class="stat-box" id="tomorrowStatBox">
+          <div class="stat-label" data-i18n="tomorrowLabel">Tomorrow</div>
+          <div class="stat-main" id="tomorrowStatMain">-- / 25</div>
+          <div class="stat-sub" id="tomorrowStatSub">Loading...</div>
+          <div class="progress-track"><div class="progress-fill" id="tomorrowProgress" style="width:0%"></div></div>
+        </div>
+      </div>
+
+      <div id="nowServingBanner" class="now-serving-banner hidden">
+        <span data-i18n="nowServingLabel">Now Serving (Today)</span>
+        <span id="nowServingNum" class="now-serving-num">#1</span>
+      </div>
+    </section>
+
+    <!-- Active Token Pass (if patient has booked) -->
+    <section id="myTokensSection" class="card hidden">
+      <h2 class="card-title no-print" data-i18n="yourTokensTitle">Your Token Pass</h2>
+      <div id="myTokensList"></div>
+    </section>
+
+    <!-- Booking Card -->
+    <section class="card no-print" id="bookingCard">
+      <h2 class="card-title" data-i18n="bookTokenTitle">Take a Token</h2>
+
+      <div id="pausedAlert" class="alert alert-warning hidden"></div>
+
+      <div class="tab-group" id="dateTabs">
+        <button type="button" class="tab-btn active" id="tabToday" data-date-type="today">
+          <span data-i18n="todayLabel">Today</span>
+          <small id="tabTodayDate">--</small>
+        </button>
+        <button type="button" class="tab-btn" id="tabTomorrow" data-date-type="tomorrow">
+          <span data-i18n="tomorrowLabel">Tomorrow</span>
+          <small id="tabTomorrowDate">--</small>
+        </button>
+      </div>
+
+      <div id="dateFullBanner" class="alert alert-danger hidden">
+        <div id="dateFullText"></div>
+        <button id="switchTomorrowBtn" type="button" class="btn btn-outline btn-sm hidden" style="margin-top:10px;width:100%;" data-i18n="bookTomorrowInstead">
+          Book for Tomorrow Instead
+        </button>
+      </div>
+
+      <form id="bookingForm">
+        <div class="field">
+          <label for="patientName" data-i18n="nameLabel">Patient Full Name</label>
+          <input id="patientName" class="input" type="text" required minlength="2" maxlength="80" autocomplete="name" placeholder="e.g. Rajesh Kumar" />
+        </div>
+        <div class="field">
+          <label for="patientPhone" data-i18n="phoneLabel">Mobile Number</label>
+          <input id="patientPhone" class="input" type="tel" inputmode="numeric" required minlength="8" maxlength="15" autocomplete="tel" placeholder="10-digit mobile number" />
+        </div>
+        <div class="field">
+          <label for="patientNotes" data-i18n="notesLabel">Reason / Note (Optional)</label>
+          <input id="patientNotes" class="input" type="text" maxlength="160" placeholder="e.g. Fever, Checkup" />
+        </div>
+        <div id="bookingError" class="alert alert-danger hidden"></div>
+        <button id="submitBtn" type="submit" class="btn btn-primary" data-i18n="bookBtn">
+          Get Token Now
+        </button>
+      </form>
+    </section>
+
+    <!-- Check Existing Token -->
+    <section class="card no-print">
+      <h2 class="card-title" data-i18n="checkTokenTitle">Already Booked? Check Your Token</h2>
+      <form id="lookupForm" class="inline-row">
+        <input id="lookupPhone" class="input" type="tel" inputmode="numeric" required placeholder="Enter mobile number" />
+        <button type="submit" class="btn btn-secondary" data-i18n="findBtn">Find</button>
+      </form>
+      <div id="lookupMsg" class="stat-sub" style="margin-top:8px;"></div>
+    </section>
+
+    <footer class="footer no-print">
+      <div class="install-tip" data-i18n="installTip">
+        Tip: On iPhone Safari tap Share → "Add to Home Screen", or on Android Chrome tap Menu → "Install App" for one-tap access.
+      </div>
+      <p style="margin-top:14px;">
+        <a href="/admin" data-i18n="staffLoginLink">Clinic Staff / Admin Login →</a>
+      </p>
+    </footer>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
